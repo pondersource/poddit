@@ -1,54 +1,35 @@
-import React, { Component } from 'react';
-import { LoggedIn, LogoutButton, LoggedOut, LoginButton } from '@solid/react';
-import auth from 'solid-auth-client';
-import { LinkSaver } from './components/LinkSaver';
+import { useState } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from '/vite.svg'
+import './App.css'
 
-class App extends Component {
-  async login (identityProvider: string | null) {
-    if (!identityProvider) {
-      return;
-    }
+function App() {
+  const [count, setCount] = useState(0)
 
-    const session = await auth.currentSession();
-    if (!session) {
-      auth.login(identityProvider);
-    }
-  }
-
-  render() {
-    if (URLSearchParams && document.location.search.length > 0) {
-      const params = new URLSearchParams(document.location.search.substring(1));
-      if (params.has('idp')) {
-        this.login(params.get('idp'));
-        return (
-          <div>Logging you in, please stand by&hellip;</div>
-        );
-      }
-    }
-
-    return (
+  return (
+    <>
       <div>
-        
-        <LoggedIn>
-          <LinkSaver/>
-          <footer className="footer">
-            <div className="container">
-              <LogoutButton className="button is-pulled-right"/>
-            </div>
-          </footer>
-        </LoggedIn>
-        <LoggedOut>
-          <section className="section">
-            <div className="container">
-              <LoginButton popup="popup.html" className="button is-large is-primary">
-                Log in to start bookmarking
-              </LoginButton>
-            </div>
-          </section>
-        </LoggedOut>
+        <a href="https://vite.dev" target="_blank">
+          <img src={viteLogo} className="logo" alt="Vite logo" />
+        </a>
+        <a href="https://react.dev" target="_blank">
+          <img src={reactLogo} className="logo react" alt="React logo" />
+        </a>
       </div>
-    );
-  }
+      <h1>Vite + React</h1>
+      <div className="card">
+        <button onClick={() => setCount((count) => count + 1)}>
+          count is {count}
+        </button>
+        <p>
+          Edit <code>src/App.tsx</code> and save to test HMR
+        </p>
+      </div>
+      <p className="read-the-docs">
+        Click on the Vite and React logos to learn more
+      </p>
+    </>
+  )
 }
 
-export default App;
+export default App
