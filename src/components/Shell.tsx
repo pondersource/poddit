@@ -1,4 +1,5 @@
 import { useSessionInfo } from "../hooks/sessionInfo";
+import { BookmarkList } from "./bookmarks/BookmarkList";
 import { ConnectForm } from "./session/ConnectForm";
 
 export const Shell = () => {
@@ -11,5 +12,5 @@ export const Shell = () => {
     return <><ConnectForm/></>;
   }
 
-  return <>Logged in as {sessionInfo.webId}.</>;
+  return <>Logged in as {sessionInfo.webId}. <BookmarkList/></>;
 };

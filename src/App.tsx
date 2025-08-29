@@ -29,7 +29,7 @@ function App() {
   return (
     <>
       <SessionContext.Provider value={sessionInfo}>
-      <Shell/>
+        <Shell />
       </SessionContext.Provider>
     </>
   );
