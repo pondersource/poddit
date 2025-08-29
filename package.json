@@ -11,6 +11,7 @@
     "prepare": "husky && husky install"
   },
   "dependencies": {
+    "@inrupt/solid-client-authn-browser": "^3.1.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },

@@ -1,33 +1,36 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
+import { useEffect, useState } from "react";
+import { handleIncomingRedirect } from "@inrupt/solid-client-authn-browser";
 import "./App.css";
+import { SessionContext, type SessionInfo } from "./contexts/session";
+import * as storage from "./functions/localStorage";
+import { Shell } from "./components/Shell";
 
 function App() {
-  const [count, setCount] = useState(0);
+  const [sessionInfo, setSessionInfo] = useState<
+    SessionInfo | null | undefined
+  >(undefined);
+  useEffect(() => {
+    setSessionInfo(undefined);
+    handleIncomingRedirect({
+      restorePreviousSession: false,
+    }).then((info) => {
+      if (info && info.isLoggedIn) {
+        const lastAttemptedIdp = storage.getItem("last-attempted-idp");
+        if (typeof lastAttemptedIdp === "string") {
+          storage.setItem("last-successful-idp", lastAttemptedIdp);
+        }
+        setSessionInfo(info as SessionInfo);
+      } else {
+        setSessionInfo(null);
+      }
+    });
+  }, []);
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <SessionContext.Provider value={sessionInfo}>
+      <Shell/>
+      </SessionContext.Provider>
     </>
   );
 }
