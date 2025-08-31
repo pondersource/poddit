@@ -4,7 +4,7 @@ import { createSolidDataset, saveSolidDatasetAt } from "@inrupt/solid-client";
 import { profileModel } from "../../models/profile";
 import { typeIndexModel } from "../../models/typeIndex";
 
-export async function getBookmarkResourceUrl(): Promise<string | null> {
+export async function fetchBookmarkResourceUrl(): Promise<string | null> {
   const webId = getDefaultSession().info.webId;
   if (!webId) {
     return null;
