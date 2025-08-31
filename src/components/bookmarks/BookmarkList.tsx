@@ -52,6 +52,16 @@ export const BookmarkList = () => {
     setUrl("");
   };
 
+  const handleDelete = (bookmarkToDelete: BookmarkThing) => {
+    if (!bookmarksResourceUrl) {
+      return;
+    }
+    const newBookmarks = (bookmarks ?? []).filter(bookmark => bookmark !== bookmarkToDelete);
+    saveBookmarks(bookmarksResourceUrl, newBookmarks).then(() => {
+      setBookmarks(newBookmarks);
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-6">
       <div className="max-w-4xl mx-auto">
@@ -204,7 +214,11 @@ export const BookmarkList = () => {
                           Edit
                         </span>
                       </button>
-                      <button className="group/btn relative px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-all duration-200 hover:shadow-md">
+                      <button
+                        onClick={() => {
+                          handleDelete(bookmark);
+                        }}
+                        className="group/btn relative px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-all duration-200 hover:shadow-md">
                         <span className="flex items-center">
                           <svg
                             className="w-4 h-4 mr-1"
