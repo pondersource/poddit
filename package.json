@@ -13,7 +13,7 @@
   "dependencies": {
     "@inrupt/solid-client": "^2.1.2",
     "@inrupt/solid-client-authn-browser": "^3.1.0",
-    "benno": "^0.1998698937.11109150373",
+    "benno": "^0.2013970324.11198305029",
     "rdf-namespaces": "^1.16.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

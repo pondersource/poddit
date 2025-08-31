@@ -1,15 +1,100 @@
+import { useState } from "react";
 import type { BookmarkThing } from "../../models/bookmark";
 
 export type Props = {
   bookmark: BookmarkThing;
+  onUpdate: (updatedBookmark: { title?: string; url: string }) => Promise<void>;
   onDelete: () => void;
 };
 
 export const Bookmark = (props: Props) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState(props.bookmark.title ?? "");
+  const [editUrl, setEditUrl] = useState(props.bookmark.href ?? "");
+
+  const handleCancel = () => {
+    setIsEditing(false);
+  };
+
+  const handleSave = async () => {
+    await props.onUpdate({ title: editTitle || undefined, url: editUrl });
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSave();
+        }}
+        className="group relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 overflow-hidden"
+      >
+        <div className="relative p-6">
+          <div className="flex items-center mb-4">
+            <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-3"></div>
+            <h3 className="text-xl font-semibold text-gray-900">
+              Edit Bookmark
+            </h3>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label
+                htmlFor="title"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Title
+              </label>
+              <input
+                id="title"
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                placeholder="Enter bookmark title"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="href"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                URL
+              </label>
+              <input
+                id="href"
+                type="url"
+                value={editUrl}
+                onChange={(e) => setEditUrl(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                placeholder="Enter bookmark URL"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end space-x-3 pt-6 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-all duration-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all duration-200 hover:shadow-md"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </form>
+    );
+  }
   return (
-    <div
-      className="group relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 overflow-hidden"
-    >
+    <div className="group relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-r from-blue-600/5 via-purple-600/5 to-pink-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 
       <div className="relative p-6">
@@ -52,7 +137,10 @@ export const Bookmark = (props: Props) => {
             {/*Bookmark #{index + 1}*/}
           </div>
           <div className="flex space-x-2">
-            <button className="group/btn relative px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-all duration-200 hover:shadow-md">
+            <button
+              onClick={() => setIsEditing(true)}
+              className="group/btn relative px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-all duration-200 hover:shadow-md"
+            >
               <span className="flex items-center">
                 <svg
                   className="w-4 h-4 mr-1"

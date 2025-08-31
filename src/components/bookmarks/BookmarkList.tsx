@@ -45,8 +45,8 @@ export const BookmarkList = () => {
         type: bookmark.Bookmark,
       },
     ];
-    saveBookmarks(bookmarksResourceUrl, newBookmarks).then(() => {
-      setBookmarks(newBookmarks);
+    saveBookmarks(bookmarksResourceUrl, newBookmarks).then((savedBookmarks) => {
+      setBookmarks(savedBookmarks);
     });
   }, [bookmarkToCreate, bookmarks, bookmarksResourceUrl]);
 
@@ -57,6 +57,35 @@ export const BookmarkList = () => {
     setUrl("");
   };
 
+  const handleUpdate = async (
+    bookmarkToUpdate: BookmarkThing,
+    updatedFields: { title?: string; url: string },
+  ) => {
+    if (!bookmarksResourceUrl) {
+      return;
+    }
+    const newBookmarks = (bookmarks ?? []).map(
+      (bookmark) => {
+        if (bookmark !== bookmarkToUpdate) {
+          return bookmark;
+        }
+        const updatedBookmark = {
+          ...bookmark,
+          href: updatedFields.url,
+        };
+        if (updatedFields) {
+          updatedBookmark.title = updatedFields.title;
+        } else {
+          delete updatedBookmark.title;
+        }
+        console.log({ updatedBookmark });
+        return updatedBookmark;
+      }
+    );
+    const savedBookmarks = await saveBookmarks(bookmarksResourceUrl, newBookmarks);
+    setBookmarks(savedBookmarks);
+  };
+
   const handleDelete = (bookmarkToDelete: BookmarkThing) => {
     if (!bookmarksResourceUrl) {
       return;
@@ -64,8 +93,8 @@ export const BookmarkList = () => {
     const newBookmarks = (bookmarks ?? []).filter(
       (bookmark) => bookmark !== bookmarkToDelete,
     );
-    saveBookmarks(bookmarksResourceUrl, newBookmarks).then(() => {
-      setBookmarks(newBookmarks);
+    saveBookmarks(bookmarksResourceUrl, newBookmarks).then((savedBookmarks) => {
+      setBookmarks(savedBookmarks);
     });
   };
 
@@ -158,6 +187,9 @@ export const BookmarkList = () => {
               <Bookmark
                 key={bookmark.href}
                 bookmark={bookmark}
+                onUpdate={async (updatedFields) => {
+                  handleUpdate(bookmark, updatedFields);
+                }}
                 onDelete={() => {
                   handleDelete(bookmark);
                 }}
