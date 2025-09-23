@@ -1,6 +1,6 @@
 import { fetch, getDefaultSession } from "@inrupt/solid-client-authn-browser";
 import { bookmark, solid } from "rdf-namespaces";
-import { createSolidDataset, saveSolidDatasetAt } from "@inrupt/solid-client";
+import { trailFrom } from "benno/trail";
 import { profileModel } from "../../models/profile";
 import { typeIndexModel } from "../../models/typeIndex";
 
@@ -9,50 +9,39 @@ export async function fetchBookmarkResourceUrl(): Promise<string | null> {
   if (!webId) {
     return null;
   }
-  const profile = (await profileModel.fetchOneFrom(webId, { fetch: fetch }))!;
-  if (!profile) {
-    return null;
-  }
 
-  const publicTypeIndex = await typeIndexModel.fetchAllFrom(
-    profile.publicTypeIndex,
-    { fetch: fetch },
-  );
-  if (!publicTypeIndex) {
-    return null;
-  }
-  const bookmarkTypeEntry = publicTypeIndex.find(
-    (entry) => entry.forClass === bookmark.Bookmark,
-  );
-
-  if (bookmarkTypeEntry) {
-    return bookmarkTypeEntry.instance;
-  }
-
-  const storageUrl = profile.storage;
-  if (!storageUrl) {
-    return null;
-  }
-
-  const newBookmarkResourceUrl = new URL(
-    "/bookmarks/index.ttl",
-    storageUrl,
-  ).toString();
-
-  await saveSolidDatasetAt(newBookmarkResourceUrl, createSolidDataset(), {
-    fetch: fetch,
-  });
-
-  typeIndexModel.saveAllTo(
-    [
-      {
-        type: solid.TypeRegistration,
-        forClass: bookmark.Bookmark,
-        instance: newBookmarkResourceUrl,
+  return trailFrom(webId)
+    .via({
+      model: profileModel,
+      getTargetUrl: (profile) => profile.publicTypeIndex ?? null,
+      fallback: (rootUrl, existingProfile) => {
+        if (existingProfile) {
+          return {
+            ...existingProfile,
+            publicTypeIndex: `${rootUrl}/settings/publicTypeIndex`,
+          };
+        }
+        throw new Error("Profiles should always exist");
       },
-    ],
-    profile.publicTypeIndex,
-    { fetch: fetch },
-  );
-  return newBookmarkResourceUrl;
+    })
+    .via({
+      model: typeIndexModel,
+      findPointer: (typeIndexes) => {
+        return (
+          typeIndexes.find((typeIndex) => (
+            typeIndex.type === solid.TypeRegistration &&
+            typeIndex.forClass === bookmark.Bookmark
+          )) ?? null
+        );
+      },
+      getTargetUrl: (typeIndex) => typeIndex.instance,
+      fallback: (root) => {
+        return {
+          type: solid.TypeRegistration,
+          forClass: bookmark.Bookmark,
+          instance: `${root}/bookmarks/index.ttl`,
+        };
+      },
+    })
+    .follow({ fetch: fetch });
 }

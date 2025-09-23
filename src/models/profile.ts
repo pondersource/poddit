@@ -14,5 +14,5 @@ export const profileModel = buildModel()
   .addProperty({
     property: solid.publicTypeIndex,
     type: "url",
-    required: true,
+    required: false,
   });
