@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
-import { handleIncomingRedirect } from "@inrupt/solid-client-authn-browser";
-import "./App.css";
+import {
+  EVENTS,
+  getDefaultSession,
+  handleIncomingRedirect,
+} from "@inrupt/solid-client-authn-browser";
 import { SessionContext, type SessionInfo } from "./contexts/session";
 import * as storage from "./functions/localStorage";
 import { Shell } from "./components/Shell";
@@ -24,6 +27,14 @@ function App() {
         setSessionInfo(null);
       }
     });
+
+    const defaultSession = getDefaultSession();
+    const logoutListener = () => setSessionInfo(null);
+    defaultSession.events.addListener(EVENTS.LOGOUT, logoutListener);
+
+    return () => {
+      defaultSession.events.removeListener(EVENTS.LOGOUT, logoutListener);
+    };
   }, []);
 
   return (

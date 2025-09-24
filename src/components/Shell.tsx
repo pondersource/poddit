@@ -1,24 +1,11 @@
-import { useSessionInfo } from "../hooks/sessionInfo";
-import { BookmarkList } from "./bookmarks/BookmarkList";
-import { ConnectForm } from "./session/ConnectForm";
+import { Home } from "./Home";
 
 export const Shell = () => {
-  const sessionInfo = useSessionInfo();
-
-  if (typeof sessionInfo === "undefined") {
-    return <>Loading…</>;
-  }
-  if (!sessionInfo?.webId) {
-    return (
-      <>
-        <ConnectForm />
-      </>
-    );
-  }
-
   return (
     <>
-      Logged in as {sessionInfo.webId}. <BookmarkList />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+        <Home />
+      </div>
     </>
   );
 };

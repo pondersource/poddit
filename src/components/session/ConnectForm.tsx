@@ -25,50 +25,52 @@ export const ConnectForm = () => {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="max-w-md mx-auto p-6 bg-white rounded-lg shadow-md"
-    >
-      <div className="mb-4">
-        <label
-          htmlFor="podUrl"
-          className="block text-sm font-medium text-gray-700 mb-2"
-        >
-          Connect your Pod at:
-        </label>
-        <input
-          type="url"
-          id="podUrl"
-          name="podUrl"
-          list="pod-providers"
-          placeholder="https://solidcommunity.net"
-          defaultValue="https://solidcommunity.net"
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          required
-        />
-        <datalist id="pod-providers">
-          <option value="https://solidcommunity.net" />
-          <option value="https://inrupt.net" />
-          <option value="https://solidweb.org" />
-          <option value="https://trinpod.us" />
-          <option value="https://datapod.igrant.io" />
-          <option value="https://pod.inrupt.com" />
-        </datalist>
-      </div>
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+    <div className="w-full min-h-screen flex items-center justify-center">
+      <form
+        onSubmit={handleSubmit}
+        className="w-md mx-auto p-6 bg-white rounded-lg shadow-md"
       >
-        {isLoading ? (
-          <>
-            <LoaderCircle className="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" />
-            Connecting...
-          </>
-        ) : (
-          "Connect"
-        )}
-      </button>
-    </form>
+        <div className="mb-4 text-lg">
+          <label
+            htmlFor="podUrl"
+            className="block font-medium text-gray-700 mb-2"
+          >
+            Connect your Pod at:
+          </label>
+          <input
+            type="url"
+            id="podUrl"
+            name="podUrl"
+            list="pod-providers"
+            placeholder="https://solidcommunity.net"
+            defaultValue="https://solidcommunity.net"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            required
+          />
+          <datalist id="pod-providers">
+            <option value="https://solidcommunity.net" />
+            <option value="https://inrupt.net" />
+            <option value="https://solidweb.org" />
+            <option value="https://trinpod.us" />
+            <option value="https://datapod.igrant.io" />
+            <option value="https://pod.inrupt.com" />
+          </datalist>
+        </div>
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isLoading ? (
+            <>
+              <LoaderCircle className="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" />
+              Connecting...
+            </>
+          ) : (
+            "Connect"
+          )}
+        </button>
+      </form>
+    </div>
   );
 };
