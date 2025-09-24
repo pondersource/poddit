@@ -1,4 +1,9 @@
 import { useState } from "react";
+import {
+  ExternalLinkIcon,
+  SquarePenIcon,
+  Trash2Icon,
+} from "lucide-react";
 import type { BookmarkThing } from "../../models/bookmark";
 
 export type Props = {
@@ -114,20 +119,10 @@ export const Bookmark = (props: Props) => {
                 rel="noopener noreferrer"
               >
                 <span className="truncate max-w-xs">{props.bookmark.href}</span>
-                <svg
-                  className="w-4 h-4 ml-1 flex-shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+                <ExternalLinkIcon
                   aria-label="(Opens in a new tab)"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                  ></path>
-                </svg>
+                  className="w-4 h-4 ml-1 flex-shrink-0"
+                />
               </a>
             )}
           </div>
@@ -143,20 +138,7 @@ export const Bookmark = (props: Props) => {
               className="group/btn relative px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-all duration-200 hover:shadow-md"
             >
               <span className="flex items-center">
-                <svg
-                  className="w-4 h-4 mr-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  ></path>
-                </svg>
+                <SquarePenIcon className="w-4 h-4 mr-1" />
                 Edit
               </span>
             </button>
@@ -167,20 +149,7 @@ export const Bookmark = (props: Props) => {
               className="group/btn relative px-4 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-all duration-200 hover:shadow-md"
             >
               <span className="flex items-center">
-                <svg
-                  className="w-4 h-4 mr-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  ></path>
-                </svg>
+                <Trash2Icon className="w-4 h-4 mr-1" />
                 Delete
               </span>
             </button>
