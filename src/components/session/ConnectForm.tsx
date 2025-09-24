@@ -1,5 +1,5 @@
 import { login } from "@inrupt/solid-client-authn-browser";
-import { Loader, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 
 export const ConnectForm = () => {
@@ -8,7 +8,7 @@ export const ConnectForm = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const podUrl = formData.get('podUrl') as string;
+    const podUrl = formData.get("podUrl") as string;
 
     if (podUrl) {
       setIsLoading(true);
@@ -62,9 +62,7 @@ export const ConnectForm = () => {
       >
         {isLoading ? (
           <>
-            <LoaderCircle
-            className="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline"
-            />
+            <LoaderCircle className="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" />
             Connecting...
           </>
         ) : (

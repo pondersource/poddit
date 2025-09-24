@@ -7,7 +7,10 @@ import { bookmarkTrail } from "../../trails/bookmarks";
 import { PlusIcon } from "lucide-react";
 
 export const BookmarkList = () => {
-  const [storedBookmarks, saveBookmarks] = useSolidData(bookmarkTrail, bookmarkModel);
+  const [storedBookmarks, saveBookmarks] = useSolidData(
+    bookmarkTrail,
+    bookmarkModel,
+  );
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [bookmarkToCreate, setBookmarkToCreate] = useState<{
@@ -45,24 +48,22 @@ export const BookmarkList = () => {
     if (!saveBookmarks) {
       return;
     }
-    const newBookmarks = (storedBookmarks ?? []).map(
-      (bookmark) => {
-        if (bookmark !== bookmarkToUpdate) {
-          return bookmark;
-        }
-        const updatedBookmark = {
-          ...bookmark,
-          href: updatedFields.url,
-        };
-        if (updatedFields) {
-          updatedBookmark.title = updatedFields.title;
-        } else {
-          delete updatedBookmark.title;
-        }
-        console.log({ updatedBookmark });
-        return updatedBookmark;
+    const newBookmarks = (storedBookmarks ?? []).map((bookmark) => {
+      if (bookmark !== bookmarkToUpdate) {
+        return bookmark;
       }
-    );
+      const updatedBookmark = {
+        ...bookmark,
+        href: updatedFields.url,
+      };
+      if (updatedFields) {
+        updatedBookmark.title = updatedFields.title;
+      } else {
+        delete updatedBookmark.title;
+      }
+      console.log({ updatedBookmark });
+      return updatedBookmark;
+    });
     saveBookmarks(newBookmarks);
   };
 
@@ -129,10 +130,7 @@ export const BookmarkList = () => {
                 type="submit"
                 className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-[1.02] flex items-center"
               >
-                <PlusIcon
-                className="w-5 h-5 mr-2"
-                />
-
+                <PlusIcon className="w-5 h-5 mr-2" />
                 Add Bookmark
               </button>
             </div>

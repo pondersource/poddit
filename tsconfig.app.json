@@ -17,7 +17,9 @@
 
     /* Linting */
     "strict": true,
-    "noUnusedLocals": true,
+    // For some reason this also throws on modules in node_modules,
+    // specifically rdf-namespaces:
+    "noUnusedLocals": false,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,

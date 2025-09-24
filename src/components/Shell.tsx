@@ -9,8 +9,16 @@ export const Shell = () => {
     return <>Loading…</>;
   }
   if (!sessionInfo?.webId) {
-    return <><ConnectForm/></>;
+    return (
+      <>
+        <ConnectForm />
+      </>
+    );
   }
 
-  return <>Logged in as {sessionInfo.webId}. <BookmarkList/></>;
+  return (
+    <>
+      Logged in as {sessionInfo.webId}. <BookmarkList />
+    </>
+  );
 };

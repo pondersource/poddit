@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  ExternalLinkIcon,
-  SquarePenIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { ExternalLinkIcon, SquarePenIcon, Trash2Icon } from "lucide-react";
 import type { BookmarkThing } from "../../models/bookmark";
 
 export type Props = {
