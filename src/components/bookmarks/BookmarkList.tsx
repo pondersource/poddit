@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
-import { fetchBookmarkResourceUrl } from "../../functions/data/fetchBookmarkResourceUrl";
-import { fetchBookmarks } from "../../functions/data/fetchBookmarks";
-import { type BookmarkThing } from "../../models/bookmark";
+import { bookmarkModel, type BookmarkThing } from "../../models/bookmark";
 import { bookmark } from "rdf-namespaces";
-import { saveBookmarks } from "../../functions/data/saveBookmarks";
 import { Bookmark } from "./Bookmark";
+import { useSolidData } from "../../hooks/solidData";
+import { bookmarkTrail } from "../../trails/bookmarks";
 
 export const BookmarkList = () => {
-  const [bookmarksResourceUrl, setBookmarksResourceUrl] = useState<
-    string | null
-  >(null);
-  const [bookmarks, setBookmarks] = useState<BookmarkThing[]>();
+  const [storedBookmarks, saveBookmarks] = useSolidData(bookmarkTrail, bookmarkModel);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [bookmarkToCreate, setBookmarkToCreate] = useState<{
@@ -19,36 +15,20 @@ export const BookmarkList = () => {
   } | null>(null);
 
   useEffect(() => {
-    fetchBookmarkResourceUrl().then((bookmarksResourceUrl) => {
-      setBookmarksResourceUrl(bookmarksResourceUrl);
-    });
-  }, []);
-  useEffect(() => {
-    if (bookmarksResourceUrl === null) {
-      return;
-    }
-    fetchBookmarks(bookmarksResourceUrl).then((bookmarks) =>
-      setBookmarks(bookmarks),
-    );
-  }, [bookmarksResourceUrl]);
-
-  useEffect(() => {
-    if (!bookmarkToCreate || !bookmarksResourceUrl) {
+    if (!bookmarkToCreate || !saveBookmarks) {
       return;
     }
     setBookmarkToCreate(null);
     const newBookmarks: BookmarkThing[] = [
-      ...(bookmarks ?? []),
+      ...(storedBookmarks ?? []),
       {
         href: bookmarkToCreate.url,
         title: bookmarkToCreate.title,
         type: bookmark.Bookmark,
       },
     ];
-    saveBookmarks(bookmarksResourceUrl, newBookmarks).then((savedBookmarks) => {
-      setBookmarks(savedBookmarks);
-    });
-  }, [bookmarkToCreate, bookmarks, bookmarksResourceUrl]);
+    saveBookmarks(newBookmarks);
+  }, [bookmarkToCreate, saveBookmarks, storedBookmarks]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,10 +41,10 @@ export const BookmarkList = () => {
     bookmarkToUpdate: BookmarkThing,
     updatedFields: { title?: string; url: string },
   ) => {
-    if (!bookmarksResourceUrl) {
+    if (!saveBookmarks) {
       return;
     }
-    const newBookmarks = (bookmarks ?? []).map(
+    const newBookmarks = (storedBookmarks ?? []).map(
       (bookmark) => {
         if (bookmark !== bookmarkToUpdate) {
           return bookmark;
@@ -82,20 +62,17 @@ export const BookmarkList = () => {
         return updatedBookmark;
       }
     );
-    const savedBookmarks = await saveBookmarks(bookmarksResourceUrl, newBookmarks);
-    setBookmarks(savedBookmarks);
+    saveBookmarks(newBookmarks);
   };
 
   const handleDelete = (bookmarkToDelete: BookmarkThing) => {
-    if (!bookmarksResourceUrl) {
+    if (!saveBookmarks) {
       return;
     }
-    const newBookmarks = (bookmarks ?? []).filter(
+    const newBookmarks = (storedBookmarks ?? []).filter(
       (bookmark) => bookmark !== bookmarkToDelete,
     );
-    saveBookmarks(bookmarksResourceUrl, newBookmarks).then((savedBookmarks) => {
-      setBookmarks(savedBookmarks);
-    });
+    saveBookmarks(newBookmarks);
   };
 
   return (
@@ -171,7 +148,7 @@ export const BookmarkList = () => {
         </div>
 
         {/* Bookmarks List */}
-        {!bookmarks || bookmarks.length === 0 ? (
+        {!storedBookmarks || storedBookmarks.length === 0 ? (
           <div className="text-center py-12">
             <div className="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-blue-100 to-indigo-200 rounded-full flex items-center justify-center">
               <span className="text-3xl">📖</span>
@@ -183,7 +160,7 @@ export const BookmarkList = () => {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
-            {bookmarks.map((bookmark) => (
+            {storedBookmarks.map((bookmark) => (
               <Bookmark
                 key={bookmark.href}
                 bookmark={bookmark}

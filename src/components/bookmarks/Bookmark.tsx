@@ -119,6 +119,7 @@ export const Bookmark = (props: Props) => {
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-label="(Opens in a new tab)"
                 >
                   <path
                     strokeLinecap="round"
@@ -147,6 +148,7 @@ export const Bookmark = (props: Props) => {
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden
                 >
                   <path
                     strokeLinecap="round"
@@ -170,6 +172,7 @@ export const Bookmark = (props: Props) => {
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden
                 >
                   <path
                     strokeLinecap="round"

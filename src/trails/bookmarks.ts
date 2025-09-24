@@ -1,16 +1,9 @@
-import { fetch, getDefaultSession } from "@inrupt/solid-client-authn-browser";
+import { buildTrail } from "benno/trail";
 import { bookmark, solid } from "rdf-namespaces";
-import { trailFrom } from "benno/trail";
-import { profileModel } from "../../models/profile";
-import { typeIndexModel } from "../../models/typeIndex";
+import { profileModel } from "../models/profile";
+import { typeIndexModel } from "../models/typeIndex";
 
-export async function fetchBookmarkResourceUrl(): Promise<string | null> {
-  const webId = getDefaultSession().info.webId;
-  if (!webId) {
-    return null;
-  }
-
-  return trailFrom(webId)
+  export const bookmarkTrail = buildTrail()
     .via({
       model: profileModel,
       getTargetUrl: (profile) => profile.publicTypeIndex ?? null,
@@ -43,5 +36,3 @@ export async function fetchBookmarkResourceUrl(): Promise<string | null> {
         };
       },
     })
-    .follow({ fetch: fetch });
-}
