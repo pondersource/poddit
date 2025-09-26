@@ -1,0 +1,45 @@
+image: node:22
+
+stages:
+  - build
+  - test
+  - deploy
+
+cache:
+  paths:
+    - node_modules/
+
+before_script:
+  - npm ci
+
+build:
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    expire_in: 1 month
+    untracked: true
+
+test:
+  stage: test
+  script:
+    - npm run lint
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - coverage
+
+pages:
+  stage: deploy
+  script:
+    # The `public` folder contains public assets for CRA,
+    # but GitLab Pages wants it to contain the built app
+    - rm -r public
+    - mv dist public
+    # Make sure all routes load the app, which can then do client-side routing:
+    - cp public/index.html public/404.html
+  artifacts:
+    paths:
+      - public
+  only:
+    - main # this job will affect only the 'main' branch
