@@ -1,0 +1,27 @@
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            acceptance/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run build
+      - name: Check that the committed Atomic version is up to date
+        run: npm run build:atomic && git diff --exit-code atomic
+      - run: npm --prefix acceptance ci
+      - run: npx --prefix acceptance playwright install --with-deps chromium
+      - run: npm --prefix acceptance test

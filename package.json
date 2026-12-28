@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:atomic": "vite build --config vite.atomic.config.ts",
     "lint": "eslint . && npx prettier . --check",
     "preview": "vite preview",
     "prepare": "husky && husky install"
@@ -17,7 +18,10 @@
     "lucide-react": "^0.544.0",
     "rdf-namespaces": "^1.16.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "remotestorage-module-bookmarks": "0.3.2",
+    "remotestorage-widget": "file:vendor/remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz",
+    "remotestoragejs": "file:vendor/remotestoragejs-2.0.0-beta.10-pondersource.10-atomic.1.tgz"
   },
   "devDependencies": {
     "@eslint/js": "^9.34.0",
@@ -45,5 +49,11 @@
   "lint-staged": {
     "*.{js,ts,jsx,tsx}": "eslint --cache --fix",
     "*.{js,ts,jsx,tsx,css,md}": "prettier --write"
+  },
+  "overrides": {
+    "remotestoragejs": {
+      "@inrupt/solid-client": "$@inrupt/solid-client",
+      "@inrupt/solid-client-authn-browser": "$@inrupt/solid-client-authn-browser"
+    }
   }
 }

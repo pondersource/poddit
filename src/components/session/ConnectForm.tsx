@@ -2,7 +2,11 @@ import { login } from "@inrupt/solid-client-authn-browser";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 
-export const ConnectForm = () => {
+export type Props = {
+  onUseOtherStorage: () => void;
+};
+
+export const ConnectForm = (props: Props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -69,6 +73,13 @@ export const ConnectForm = () => {
           ) : (
             "Connect"
           )}
+        </button>
+        <button
+          type="button"
+          onClick={props.onUseOtherStorage}
+          className="w-full mt-4 text-blue-600 hover:text-blue-800 font-medium hover:underline"
+        >
+          Use another storage
         </button>
       </form>
     </div>

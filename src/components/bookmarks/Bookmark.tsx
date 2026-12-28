@@ -1,25 +1,33 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ExternalLinkIcon, SquarePenIcon, Trash2Icon } from "lucide-react";
-import type { BookmarkThing } from "../../models/bookmark";
+import type {
+  BookmarkFields,
+  StoredBookmark,
+} from "../../storage/bookmarkStore";
+import { isWebUrl } from "../../functions/isWebUrl";
 
 export type Props = {
-  bookmark: BookmarkThing;
-  onUpdate: (updatedBookmark: { title?: string; url: string }) => Promise<void>;
+  bookmark: StoredBookmark;
+  /** Resolves to whether the change was saved. */
+  onUpdate: (updatedBookmark: BookmarkFields) => Promise<boolean>;
   onDelete: () => void;
+  openLink?: (url: string) => void;
 };
 
 export const Bookmark = (props: Props) => {
+  const formId = useId();
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(props.bookmark.title ?? "");
-  const [editUrl, setEditUrl] = useState(props.bookmark.href ?? "");
+  const [editUrl, setEditUrl] = useState(props.bookmark.url);
 
   const handleCancel = () => {
     setIsEditing(false);
   };
 
   const handleSave = async () => {
-    await props.onUpdate({ title: editTitle || undefined, url: editUrl });
-    setIsEditing(false);
+    if (await props.onUpdate({ title: editTitle || undefined, url: editUrl })) {
+      setIsEditing(false);
+    }
   };
 
   if (isEditing) {
@@ -42,13 +50,13 @@ export const Bookmark = (props: Props) => {
           <div className="space-y-4">
             <div>
               <label
-                htmlFor="title"
+                htmlFor={`${formId}-title`}
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
                 Title
               </label>
               <input
-                id="title"
+                id={`${formId}-title`}
                 type="text"
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
@@ -59,18 +67,19 @@ export const Bookmark = (props: Props) => {
 
             <div>
               <label
-                htmlFor="href"
+                htmlFor={`${formId}-href`}
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
                 URL
               </label>
               <input
-                id="href"
+                id={`${formId}-href`}
                 type="url"
                 value={editUrl}
                 onChange={(e) => setEditUrl(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                 placeholder="Enter bookmark URL"
+                required
               />
             </div>
           </div>
@@ -104,22 +113,32 @@ export const Bookmark = (props: Props) => {
             <div className="flex items-center mb-2">
               <div className="w-3 h-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mr-3"></div>
               <h3 className="text-xl font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">
-                {props.bookmark.title}
+                {props.bookmark.title || props.bookmark.url || "Untitled"}
               </h3>
             </div>
-            {props.bookmark.href && (
+            {isWebUrl(props.bookmark.url) ? (
               <a
-                href={props.bookmark.href}
+                href={props.bookmark.url}
+                onClick={(e) => {
+                  if (props.openLink) {
+                    e.preventDefault();
+                    props.openLink(props.bookmark.url);
+                  }
+                }}
                 className="inline-flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline transition-all duration-200"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span className="truncate max-w-xs">{props.bookmark.href}</span>
+                <span className="truncate max-w-xs">{props.bookmark.url}</span>
                 <ExternalLinkIcon
                   aria-label="(Opens in a new tab)"
                   className="w-4 h-4 ml-1 flex-shrink-0"
                 />
               </a>
+            ) : (
+              <p className="text-gray-500 text-sm break-all">
+                {props.bookmark.url}
+              </p>
             )}
           </div>
         </div>
@@ -130,7 +149,11 @@ export const Bookmark = (props: Props) => {
           </div>
           <div className="flex space-x-2">
             <button
-              onClick={() => setIsEditing(true)}
+              onClick={() => {
+                setEditTitle(props.bookmark.title ?? "");
+                setEditUrl(props.bookmark.url);
+                setIsEditing(true);
+              }}
               className="group/btn relative px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-all duration-200 hover:shadow-md"
             >
               <span className="flex items-center">

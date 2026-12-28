@@ -1,19 +1,30 @@
 import { logout } from "@inrupt/solid-client-authn-browser";
 import { useSessionInfo } from "../hooks/sessionInfo";
 import { BookmarkList } from "./bookmarks/BookmarkList";
+import { createSolidStore } from "../storage/solidStore";
+import { useMemo } from "react";
 import { ConnectForm } from "./session/ConnectForm";
 import { ExternalLinkIcon } from "lucide-react";
 
-export const Home = () => {
+export type Props = {
+  onUseOtherStorage: () => void;
+};
+
+export const Home = (props: Props) => {
   const sessionInfo = useSessionInfo();
+  const webId = sessionInfo?.webId;
+  const store = useMemo(
+    () => (webId ? createSolidStore(webId) : null),
+    [webId],
+  );
 
   if (typeof sessionInfo === "undefined") {
     return <>Loading…</>;
   }
-  if (!sessionInfo?.webId) {
+  if (!sessionInfo?.webId || !store) {
     return (
       <>
-        <ConnectForm />
+        <ConnectForm onUseOtherStorage={props.onUseOtherStorage} />
       </>
     );
   }
@@ -57,7 +68,7 @@ export const Home = () => {
         </div>
       </header>
       <div className="max-w-4xl mx-auto">
-        <BookmarkList />
+        <BookmarkList store={store} />
       </div>
     </>
   );
