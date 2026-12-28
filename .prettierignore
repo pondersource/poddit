@@ -4,3 +4,6 @@ public/atomic-sdk/
 AGENTS.md
 CLAUDE.md
 CONTRIBUTING.md
+
+# An exact copy of a folder in unhosted-app-test-suite
+acceptance/rs-stub/

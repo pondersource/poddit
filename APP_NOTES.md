@@ -57,6 +57,9 @@ Use Node.js 22 and `npm ci`.
 - `npm run lint`
 - `npm run build`
 - `npm run build:atomic`, which should not change a released file
-- `npm --prefix acceptance ci`, then `npm --prefix acceptance test`. This runs
-  Poddit against a Solid server and a remoteStorage server on your machine, and
-  the Atomic version in a sandbox like the one of Atomic.
+- `npm --prefix acceptance ci`, then `npm --prefix acceptance test`. Most tests
+  are in `bookmarks.spec.ts`. They replace rs.js with
+  [acceptance/rs-stub](acceptance/rs-stub/README.md) and need no storage server.
+  The others use the real rs.js and a remoteStorage server on your machine, a
+  Solid server, and the Atomic version in a sandbox like the one of Atomic.
+  Add `-- --project=stub` to run only the ones with the stand-in.
