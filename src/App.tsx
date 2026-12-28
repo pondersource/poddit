@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   EVENTS,
   getDefaultSession,
@@ -7,8 +7,38 @@ import {
 import { SessionContext, type SessionInfo } from "./contexts/session";
 import * as storage from "./functions/localStorage";
 import { Shell } from "./components/Shell";
+import { Home } from "./components/Home";
+import { chooseOtherStorage, usesOtherStorage } from "./storage/choice";
+
+// Only loaded for those who use it, because it is larger than the rest of
+// Poddit together.
+const OtherStorageHome = lazy(() =>
+  import("./components/otherStorage/OtherStorageHome").then((module) => ({
+    default: module.OtherStorageHome,
+  })),
+);
 
 function App() {
+  const [isOther, setIsOther] = useState(usesOtherStorage);
+  const choose = (other: boolean) => {
+    chooseOtherStorage(other);
+    setIsOther(other);
+  };
+
+  return (
+    <Shell>
+      {isOther ? (
+        <Suspense fallback={<>Loading…</>}>
+          <OtherStorageHome onUseSolid={() => choose(false)} />
+        </Suspense>
+      ) : (
+        <SolidApp onUseOtherStorage={() => choose(true)} />
+      )}
+    </Shell>
+  );
+}
+
+function SolidApp(props: { onUseOtherStorage: () => void }) {
   const [sessionInfo, setSessionInfo] = useState<
     SessionInfo | null | undefined
   >(undefined);
@@ -40,7 +70,7 @@ function App() {
   return (
     <>
       <SessionContext.Provider value={sessionInfo}>
-        <Shell />
+        <Home onUseOtherStorage={props.onUseOtherStorage} />
       </SessionContext.Provider>
     </>
   );

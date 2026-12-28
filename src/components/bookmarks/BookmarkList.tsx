@@ -1,80 +1,31 @@
-import { useEffect, useState } from "react";
-import { bookmarkModel, type BookmarkThing } from "../../models/bookmark";
-import { bookmark } from "rdf-namespaces";
+import { useState } from "react";
 import { Bookmark } from "./Bookmark";
-import { useSolidData } from "../../hooks/solidData";
-import { bookmarkTrail } from "../../trails/bookmarks";
+import { useBookmarks } from "../../hooks/bookmarks";
+import type { BookmarkStore } from "../../storage/bookmarkStore";
 import { PlusIcon } from "lucide-react";
 
-export const BookmarkList = () => {
-  const [storedBookmarks, saveBookmarks] = useSolidData(
-    bookmarkTrail,
-    bookmarkModel,
-  );
+export type Props = {
+  store: BookmarkStore;
+};
+
+export const BookmarkList = ({ store }: Props) => {
+  const { bookmarks, error, save } = useBookmarks(store);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
-  const [bookmarkToCreate, setBookmarkToCreate] = useState<{
-    url: string;
-    title?: string;
-  } | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
 
-  useEffect(() => {
-    if (!bookmarkToCreate || !saveBookmarks) {
-      return;
-    }
-    setBookmarkToCreate(null);
-    const newBookmarks: BookmarkThing[] = [
-      ...(storedBookmarks ?? []),
-      {
-        href: bookmarkToCreate.url,
-        title: bookmarkToCreate.title,
-        type: bookmark.Bookmark,
-      },
-    ];
-    saveBookmarks(newBookmarks);
-  }, [bookmarkToCreate, saveBookmarks, storedBookmarks]);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBookmarkToCreate({ title: title.length > 0 ? title : undefined, url });
-    setTitle("");
-    setUrl("");
-  };
-
-  const handleUpdate = async (
-    bookmarkToUpdate: BookmarkThing,
-    updatedFields: { title?: string; url: string },
-  ) => {
-    if (!saveBookmarks) {
+    if (isAdding) {
       return;
     }
-    const newBookmarks = (storedBookmarks ?? []).map((bookmark) => {
-      if (bookmark !== bookmarkToUpdate) {
-        return bookmark;
-      }
-      const updatedBookmark = {
-        ...bookmark,
-        href: updatedFields.url,
-      };
-      if (updatedFields) {
-        updatedBookmark.title = updatedFields.title;
-      } else {
-        delete updatedBookmark.title;
-      }
-      console.log({ updatedBookmark });
-      return updatedBookmark;
-    });
-    saveBookmarks(newBookmarks);
-  };
-
-  const handleDelete = (bookmarkToDelete: BookmarkThing) => {
-    if (!saveBookmarks) {
-      return;
+    setIsAdding(true);
+    const isSaved = await save((store) => store.add({ title, url }));
+    setIsAdding(false);
+    if (isSaved) {
+      setTitle("");
+      setUrl("");
     }
-    const newBookmarks = (storedBookmarks ?? []).filter(
-      (bookmark) => bookmark !== bookmarkToDelete,
-    );
-    saveBookmarks(newBookmarks);
   };
 
   return (
@@ -127,6 +78,7 @@ export const BookmarkList = () => {
           <div className="flex justify-end">
             <button
               type="submit"
+              disabled={isAdding}
               className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-[1.02] flex items-center"
             >
               <PlusIcon className="w-5 h-5 mr-2" />
@@ -136,8 +88,17 @@ export const BookmarkList = () => {
         </form>
       </div>
 
+      {error !== null && (
+        <p
+          role="alert"
+          className="mb-8 p-4 rounded-lg border border-red-200 bg-red-50 text-red-800"
+        >
+          Something went wrong: {error}
+        </p>
+      )}
+
       {/* Bookmarks List */}
-      {!storedBookmarks ? (
+      {bookmarks === null && error !== null ? null : bookmarks === null ? (
         <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-8">
           <div className="flex flex-col items-center">
             <div className="w-16 h-16 mb-4 relative">
@@ -151,7 +112,7 @@ export const BookmarkList = () => {
             </div>
           </div>
         </div>
-      ) : storedBookmarks.length === 0 ? (
+      ) : bookmarks.length === 0 ? (
         <div className="text-center py-12">
           <div className="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-blue-100 to-indigo-200 rounded-full flex items-center justify-center">
             <span className="text-3xl">📖</span>
@@ -163,16 +124,15 @@ export const BookmarkList = () => {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
-          {storedBookmarks.map((bookmark) => (
+          {bookmarks.map((bookmark) => (
             <Bookmark
-              key={bookmark.href}
+              key={bookmark.id}
               bookmark={bookmark}
-              onUpdate={async (updatedFields) => {
-                handleUpdate(bookmark, updatedFields);
-              }}
-              onDelete={() => {
-                handleDelete(bookmark);
-              }}
+              openLink={store.openLink}
+              onUpdate={(fields) =>
+                save((store) => store.update(bookmark.id, fields))
+              }
+              onDelete={() => save((store) => store.remove(bookmark.id))}
             />
           ))}
         </div>

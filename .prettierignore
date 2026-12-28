@@ -1,0 +1,6 @@
+# Built files, and texts that are the same in all our forks
+atomic/*.js
+public/atomic-sdk/
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md

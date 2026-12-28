@@ -23,6 +23,7 @@ jobs:
       - run: npm run build
         env:
           CI: true
+      - run: cp -R atomic dist/
       - run: echo poddit.pondersource.com > dist/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:

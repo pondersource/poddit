@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "tables": {
+    "bookmarks": {
+      "name": "Bookmarks",
+      "rowClass": "https://atomicdata.dev/class/Bookmark"
+    }
+  }
+}
